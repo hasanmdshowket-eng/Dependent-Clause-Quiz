@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Grammar Quiz: Dependent Clauses</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: auto;
+        }
+        .question-card {
+            background-color: #1F2937;
+            border: 1px solid #374151;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: box-shadow 0.3s ease;
+        }
+        .option {
+            background-color: #374151;
+            border: 1px solid #4B5563;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .option:hover {
+            background-color: #4B5563;
+            border-color: #6B7280;
+        }
+        .option.selected {
+            border-color: #3B82F6;
+            background-color: #1E40AF;
+        }
+        .option.correct {
+            border-color: #22C55E;
+            background-color: #166534;
+            color: white;
+        }
+        .option.incorrect {
+            border-color: #EF4444;
+            background-color: #991B1B;
+            color: white;
+        }
+        .option-letter {
+            font-weight: 700;
+            margin-right: 0.75rem;
+            color: #9CA3AF;
+        }
+        .option.correct .option-letter, .option.incorrect .option-letter {
+            color: white;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .btn-primary {
+            background-color: #3B82F6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2563EB;
+        }
+        .btn-secondary {
+            background-color: #4B5563;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #6B7280;
+        }
+        #score-container {
+            transition: opacity 0.5s ease;
+        }
+        .matching-area {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .matching-column {
+            width: 48%;
+        }
+        .match-item, .match-target {
+            background-color: #374151;
+            border: 1px solid #4B5563;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .match-item {
+            cursor: grab;
+        }
+        .match-item.dragging {
+            opacity: 0.5;
+            background-color: #4B5563;
+        }
+        .match-target {
+            border-style: dashed;
+            min-height: 50px;
+        }
+        .match-target.drag-over {
+            background-color: #4B5563;
+            border-color: #3B82F6;
+        }
+        .match-target .match-item {
+            cursor: default;
+        }
+    </style>
+</head>
+<body class="text-gray-200 p-4 sm:p-8">
+
+    <div class="quiz-container">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-black tracking-tighter">
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-green-400">
+                    Dependent Clauses Quiz
+                </span>
+            </h1>
+            <p class="mt-2 text-lg text-gray-400">Test your knowledge from the video lesson and infographic.</p>
+        </header>
+
+        <form id="quiz-form">
+            <!-- Questions will be injected here by JavaScript -->
+        </form>
+
+        <!-- Controls and Score -->
+        <div class="mt-8 text-center">
+            <div id="score-container" class="opacity-0 mb-4">
+                <p class="text-2xl font-bold">Your Score: <span id="score-text">0 / 20</span></p>
+            </div>
+            <div class="flex justify-center gap-4">
+                <button type="button" id="submit-btn" class="btn btn-primary">Check Score</button>
+                <button type="button" id="reset-btn" class="btn btn-secondary">Try Again</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            // Part 1: Knowledge/Fact Checking
+            {
+                section: "Part 1: Knowledge Check",
+                question: "Which type of clause functions as a noun and can be replaced by 'it' or 'something'?",
+                options: ["Adjective Clause", "Adverb Clause", "Noun Clause", "Complement Clause"],
+                answer: "Noun Clause"
+            },
+            {
+                question: "According to the video, another name for an Adjective Clause is a...",
+                options: ["Subordinate Clause", "Relative Clause", "Identifying Clause", "Main Clause"],
+                answer: "Relative Clause"
+            },
+            {
+                question: "Which type of dependent clause answers questions like 'When?', 'Why?', or 'Under what condition?'",
+                options: ["Noun Clause", "Adjective Clause", "'That' Complement Clause", "Adverb Clause"],
+                answer: "Adverb Clause"
+            },
+            {
+                question: "Non-identifying adjective clauses provide extra, non-essential information and must be set off by...",
+                options: ["Periods", "Semicolons", "Commas", "Hyphens"],
+                answer: "Commas"
+            },
+            {
+                question: "A 'That' Clause often acts as a complement to complete the meaning of a...",
+                options: ["Preposition", "Noun", "Verb or Adjective", "Conjunction"],
+                answer: "Verb or Adjective"
+            },
+            // Part 2: True/False
+            {
+                section: "Part 2: True or False",
+                question: "A dependent clause contains a subject and a verb, and can stand alone as a complete sentence.",
+                options: ["True", "False"],
+                answer: "False"
+            },
+            {
+                question: "An identifying adjective clause provides essential information and does not use commas.",
+                options: ["True", "False"],
+                answer: "True"
+            },
+            {
+                question: "You can always identify an adverb clause because it modifies a noun.",
+                options: ["True", "False"],
+                answer: "False"
+            },
+            {
+                question: "A noun clause can function as the subject of a sentence.",
+                options: ["True", "False"],
+                answer: "True"
+            },
+            {
+                question: "The main purpose of a 'That' Complement Clause is to modify a noun, just like an adjective.",
+                options: ["True", "False"],
+                answer: "False"
+            },
+            // Part 3: Matching (handled differently in JS)
+            {
+                section: "Part 3: Matching",
+                type: "matching",
+                question: "Match the example sentence to the correct clause type. Drag the examples from the left and drop them onto the correct category on the right.",
+                items: [
+                    "She was happy <u>that he passed the exam</u>.",
+                    "The phone <u>that I bought yesterday</u> is already broken.",
+                    "<u>What he said</u> surprised everyone.",
+                    "He left the party <u>because he was tired</u>.",
+                    "My sister, <u>who is a doctor</u>, lives in Canada."
+                ],
+                targets: [
+                    "Noun Clause",
+                    "Adjective Clause (Identifying)",
+                    "Adjective Clause (Non-Identifying)",
+                    "Adverb Clause",
+                    "'That' Complement Clause"
+                ],
+                answers: {
+                    "<u>What he said</u> surprised everyone.": "Noun Clause",
+                    "The phone <u>that I bought yesterday</u> is already broken.": "Adjective Clause (Identifying)",
+                    "My sister, <u>who is a doctor</u>, lives in Canada.": "Adjective Clause (Non-Identifying)",
+                    "He left the party <u>because he was tired</u>.": "Adverb Clause",
+                    "She was happy <u>that he passed the exam</u>.": "'That' Complement Clause"
+                }
+            },
+            // Part 4: Contextual and Situational
+            {
+                section: "Part 4: Deeper Assessment",
+                question: "In the sentence, 'I will go to the park if it stops raining,' what is the function of the clause 'if it stops raining'?",
+                options: ["It tells us which park.", "It acts as the object of 'go'.", "It explains the condition for going.", "It names what 'I' will do."],
+                answer: "It explains the condition for going."
+            },
+            {
+                question: "Identify the noun clause in this sentence: 'I don't know why he is late.'",
+                options: ["I don't know", "why he is late", "he is late", "the entire sentence is a noun clause"],
+                answer: "why he is late"
+            },
+            {
+                question: "Which of the following sentences contains a non-identifying (non-essential) adjective clause?",
+                options: [
+                    "The student who gets the highest score will win a prize.",
+                    "Paris, which is the capital of France, is famous for its art.",
+                    "I read the book that you recommended.",
+                    "This is the house where I grew up."
+                ],
+                answer: "Paris, which is the capital of France, is famous for its art."
+            },
+            {
+                question: "In 'She was afraid that she would miss the flight,' the clause 'that she would miss the flight' serves to:",
+                options: [
+                    "Modify the noun 'she'.",
+                    "Act as the subject of the sentence.",
+                    "Explain the reason for her fear.",
+                    "State the time of the action."
+                ],
+                answer: "Explain the reason for her fear."
+            },
+             {
+                question: "What type of clause is underlined in the following sentence: 'He finally visited the town <u>where his parents were born</u>'?",
+                options: ["Noun Clause", "Adverb Clause", "Adjective Clause", "'That' Complement Clause"],
+                answer: "Adjective Clause"
+            }
+        ];
+        
+        const quizForm = document.getElementById('quiz-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const scoreContainer = document.getElementById('score-container');
+        const scoreText = document.getElementById('score-text');
+        let currentSection = "";
+
+        function buildQuiz() {
+            let questionCounter = 0;
+            quizData.forEach((data, index) => {
+                if (data.section && data.section !== currentSection) {
+                    currentSection = data.section;
+                    const sectionHeader = document.createElement('h2');
+                    sectionHeader.className = "text-2xl font-bold mt-8 mb-4 pb-2 border-b border-gray-600";
+                    sectionHeader.textContent = currentSection;
+                    quizForm.appendChild(sectionHeader);
+                }
+
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                
+                let questionHTML = `<p class="text-lg font-semibold mb-4">${(data.type !== 'matching' ? ++questionCounter : '11-15')}. ${data.question}</p>`;
+
+                if (data.type === 'matching') {
+                    const shuffledItems = [...data.items].sort(() => Math.random() - 0.5);
+                    questionHTML += `
+                        <div class="matching-area">
+                            <div class="matching-column" id="match-items-${index}">
+                                ${shuffledItems.map(item => `<div class="match-item" draggable="true" data-value="${item}">${item}</div>`).join('')}
+                            </div>
+                            <div class="matching-column" id="match-targets-${index}">
+                                ${data.targets.map(target => `
+                                    <div class="flex items-center gap-2">
+                                        <div class="match-target-label w-2/5 font-semibold text-gray-300">${target}:</div>
+                                        <div class="match-target w-3/5" data-target="${target}"></div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>`;
+                } else {
+                    questionHTML += `<div class="space-y-3" data-question-index="${index}">`;
+                    data.options.forEach((option, i) => {
+                        questionHTML += `
+                            <div class="option flex items-center" data-value="${option}">
+                                <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+                                <span>${option}</span>
+                            </div>`;
+                    });
+                    questionHTML += `</div>`;
+                }
+
+                questionCard.innerHTML = questionHTML;
+                quizForm.appendChild(questionCard);
+            });
+            addEventListeners();
+        }
+
+        function addEventListeners() {
+             quizForm.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', handleOptionClick);
+            });
+
+            // Drag and Drop for Matching
+            const matchingItems = document.querySelectorAll('.match-item');
+            const matchingTargets = document.querySelectorAll('.match-target');
+
+            matchingItems.forEach(item => {
+                item.addEventListener('dragstart', e => {
+                    e.dataTransfer.setData('text/plain', e.target.dataset.value);
+                    setTimeout(() => item.classList.add('dragging'), 0);
+                });
+                item.addEventListener('dragend', () => item.classList.remove('dragging'));
+            });
+
+            matchingTargets.forEach(target => {
+                target.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    if (!target.hasChildNodes()) {
+                        target.classList.add('drag-over');
+                    }
+                });
+                target.addEventListener('dragleave', () => target.classList.remove('drag-over'));
+                target.addEventListener('drop', e => {
+                    e.preventDefault();
+                    target.classList.remove('drag-over');
+                    if (target.hasChildNodes()) return;
+
+                    const droppedValue = e.dataTransfer.getData('text/plain');
+                    const droppedItem = document.querySelector(`.match-item[data-value="${droppedValue}"]`);
+                    
+                    target.appendChild(droppedItem);
+                });
+            });
+        }
+        
+        function handleOptionClick(e) {
+            const selectedOption = e.currentTarget;
+            const parent = selectedOption.parentElement;
+            const questionIndex = parent.dataset.questionIndex;
+
+            // Prevent re-answering
+            if (parent.classList.contains('answered')) return;
+            parent.classList.add('answered');
+
+            const correctAnswer = quizData[questionIndex].answer;
+            const selectedAnswer = selectedOption.dataset.value;
+
+            if (selectedAnswer === correctAnswer) {
+                selectedOption.classList.add('correct');
+            } else {
+                selectedOption.classList.add('incorrect');
+                parent.querySelectorAll('.option').forEach(opt => {
+                    if (opt.dataset.value === correctAnswer) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+        
+        submitBtn.addEventListener('click', () => {
+            let score = 0;
+            // Standard questions
+            quizForm.querySelectorAll('.space-y-3').forEach((group, i) => {
+                 const questionIndex = group.dataset.questionIndex;
+                 const selected = group.querySelector('.option.correct.answered');
+                 if(selected) {
+                     score++;
+                 }
+            });
+
+            // Matching question
+            const matchingData = quizData.find(q => q.type === 'matching');
+            if (matchingData) {
+                const targets = document.querySelectorAll('.match-target');
+                targets.forEach(target => {
+                    const droppedItem = target.querySelector('.match-item');
+                    if (droppedItem) {
+                        const itemValue = droppedItem.dataset.value;
+                        const targetValue = target.dataset.target;
+                        if (matchingData.answers[itemValue] === targetValue) {
+                            score++;
+                            droppedItem.classList.add('correct');
+                        } else {
+                           droppedItem.classList.add('incorrect');
+                        }
+                    }
+                });
+            }
+            
+            const totalQuestions = quizData.filter(q => q.type !== 'matching').length + (quizData.find(q => q.type === 'matching')?.items.length || 0);
+            scoreText.textContent = `${score} / ${totalQuestions}`;
+            scoreContainer.classList.remove('opacity-0');
+        });
+
+        resetBtn.addEventListener('click', () => {
+            quizForm.innerHTML = '';
+            currentSection = '';
+            buildQuiz();
+            scoreContainer.classList.add('opacity-0');
+            scoreText.textContent = `0 / 20`;
+        });
+
+        buildQuiz();
+
+    </script>
+</body>
+</html>
